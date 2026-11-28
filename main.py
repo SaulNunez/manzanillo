@@ -13,6 +13,7 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtWidgets import QApplication
 
 from api_client import SETTINGS_APP, SETTINGS_ORG, SOCKET_PATH_SETTING_KEY, ApiClient
+from header_colors import HeaderColors
 
 DEFAULT_SOCKET_PATH = "/var/run/docker.sock"
 
@@ -31,6 +32,8 @@ if __name__ == "__main__":
 
     api_client = ApiClient(socket_path)
     engine.rootContext().setContextProperty("apiClient", api_client)
+    header_colors = HeaderColors()
+    engine.rootContext().setContextProperty("headerColors", header_colors)
 
     engine.loadFromModule("manzanillo", "Main")
     if not engine.rootObjects():

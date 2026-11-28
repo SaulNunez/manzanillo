@@ -3,8 +3,8 @@ import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// The header bar shared by the top-level pages: nav toggle (narrow windows only),
-// page title, and the page's action buttons. Declare the actions as ToolButton
+// The header bar shared by the top-level pages: nav toggle (hamburger) and a
+// separator, page title, and the page's action buttons. Declare the actions as ToolButton
 // children:
 //
 //     PageToolBar {
@@ -35,7 +35,7 @@ FlatToolBar {
     }
 
     readonly property real availableForActions: availableWidth
-        - (navButton.visible ? navButton.implicitWidth + row.spacing : 0)
+        - navButton.implicitWidth - navSeparator.implicitWidth - 2 * row.spacing
         - Math.min(titleLabel.implicitWidth, availableWidth / 2) - row.spacing
 
     readonly property bool overflowing: actionButtons.length > 0 && actionsWidth > availableForActions
@@ -45,15 +45,13 @@ FlatToolBar {
         anchors.fill: parent
         spacing: 8
 
-        ToolButton {
+        NavToggleButton {
             id: navButton
-            text: "☰"
-            visible: Window.window ? Window.window.narrow : false
-            Accessible.name: (Window.window && Window.window.drawerOpen)
-                ? qsTr("Close navigation") : qsTr("Open navigation")
-            ToolTip.visible: hovered
-            ToolTip.text: Accessible.name
-            onClicked: Window.window.toggleDrawer()
+            objectName: toolBar.objectName + "NavToggle"
+        }
+
+        ToolSeparator {
+            id: navSeparator
         }
 
         // Keeps its full width (up to half the bar) - the actions overflow first.

@@ -126,6 +126,12 @@ Item {
                 anchors.fill: parent
                 spacing: 8
 
+                NavToggleButton {
+                    objectName: "imageDetailNavToggle"
+                }
+
+                ToolSeparator {}
+
                 BackButton {
                     objectName: "imageDetailBackButton"
                     onClicked: imageDetailPage.StackView.view.pop()
