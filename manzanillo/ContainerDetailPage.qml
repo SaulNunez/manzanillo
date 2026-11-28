@@ -43,6 +43,12 @@ Item {
                 anchors.fill: parent
                 spacing: 8
 
+                NavToggleButton {
+                    objectName: "containerDetailNavToggle"
+                }
+
+                ToolSeparator {}
+
                 BackButton {
                     objectName: "containerDetailBackButton"
                     onClicked: containerDetailPage.StackView.view.pop()

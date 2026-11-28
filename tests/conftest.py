@@ -3,6 +3,7 @@
 - Runs Qt headless (``QT_QPA_PLATFORM=offscreen``) with the Fusion style, like main.py.
 - ``fake_api_client``: a fresh FakeApiClient (see fake_api_client.py).
 - ``qml_warnings``: autouse; fails any test during which QML logged a warning.
+- ``header_colors``: the portal-free HeaderColors QML sees as ``headerColors``.
 - ``load_qml``: load any QML file/component with the fake as ``apiClient``.
 - ``main_window``: the full app (Main.qml) loaded with the fake.
 - ``user_locale``: pins the default QLocale and TZ (UTC) for formatting tests.
@@ -19,6 +20,7 @@ from PySide6.QtQml import QQmlApplicationEngine  # noqa: E402
 from PySide6.QtQuickControls2 import QQuickStyle  # noqa: E402
 
 from fake_api_client import FakeApiClient  # noqa: E402
+from header_colors import HeaderColors  # noqa: E402
 from qml_helpers import REPO_ROOT, LoadedQml, QmlWarnings  # noqa: E402
 
 QQuickStyle.setStyle("Fusion")
@@ -48,7 +50,17 @@ def fake_api_client():
 
 
 @pytest.fixture
-def load_qml(qapp, qtbot, fake_api_client):
+def header_colors():
+    """The ``headerColors`` QML sees: a HeaderColors that doesn't talk to the portal.
+
+    Unavailable by default (toolbars use the window colour, as on non-KDE desktops);
+    call ``header_colors.set_colors(QColor, QColor)`` to simulate a KDE colour scheme.
+    """
+    return HeaderColors(connect_portal=False)
+
+
+@pytest.fixture
+def load_qml(qapp, qtbot, fake_api_client, header_colors):
     """Return ``load(source)`` that loads QML with ``fake_api_client`` as ``apiClient``.
 
     ``source`` is either ``"manzanillo/Foo.qml"`` (a path relative to the repo
@@ -62,6 +74,7 @@ def load_qml(qapp, qtbot, fake_api_client):
         engine = QQmlApplicationEngine()
         engine.addImportPath(str(REPO_ROOT))
         engine.rootContext().setContextProperty("apiClient", fake_api_client)
+        engine.rootContext().setContextProperty("headerColors", header_colors)
         if isinstance(source, tuple):
             engine.loadFromModule(*source)
         else:

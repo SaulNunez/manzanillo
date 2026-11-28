@@ -65,6 +65,12 @@ Item {
                 anchors.fill: parent
                 spacing: 8
 
+                NavToggleButton {
+                    objectName: "volumeDetailNavToggle"
+                }
+
+                ToolSeparator {}
+
                 BackButton {
                     objectName: "volumeDetailBackButton"
                     onClicked: volumeDetailPage.StackView.view.pop()
