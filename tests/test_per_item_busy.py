@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from api_client import ApiClient
-from qml_helpers import call_qml, find, find_item, show_page
+from qml_helpers import accessible_name, call_qml, find, find_item, qml_eval, show_page
 
 CONTAINER_A = "a" * 64
 CONTAINER_B = "b" * 64
@@ -82,6 +82,25 @@ def test_container_rows_show_working_only_on_the_busy_container(main_window, qtb
     w = main_window.window
     assert button_state(w, "quickActionButton_" + CONTAINER_A[:12]) == ("Working...", False)
     assert button_state(w, "quickActionButton_" + CONTAINER_B[:12]) == ("Stop", True)
+
+
+def test_container_quick_action_is_an_icon_with_the_action_as_its_name(main_window, qtbot):
+    fake = main_window.fake
+    fake.containers_model.set_containers([
+        {"Id": CONTAINER_A, "Names": ["/web"], "State": "exited"},
+        {"Id": CONTAINER_B, "Names": ["/db"], "State": "running"},
+    ])
+    qtbot.wait(10)
+
+    w = main_window.window
+    start = find_item(w, "quickActionButton_" + CONTAINER_A[:12])
+    stop = find_item(w, "quickActionButton_" + CONTAINER_B[:12])
+    for button in (start, stop):
+        assert qml_eval(button, "display === AbstractButton.IconOnly")
+    assert qml_eval(start, "icon.name") == "media-playback-start"
+    assert qml_eval(stop, "icon.name") == "media-playback-stop"
+    assert accessible_name(start) == "Start"
+    assert accessible_name(stop) == "Stop"
 
 
 def test_compose_rows_show_working_only_on_the_busy_container(main_window, qtbot):
